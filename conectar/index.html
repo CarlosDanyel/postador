@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <title>Conectando…</title>
+  <link rel="stylesheet" href="../estilo.css">
+</head>
+<body>
+<main>
+  <h1 id="titulo">Conectando…</h1>
+  <p class="sub" id="texto">Voltando para o app no seu computador.</p>
+  <p><a id="seguir" href="#" hidden>Continuar no app</a></p>
+</main>
+<script>
+  // Ponte do login da Meta: a Meta só aceita endereço HTTPS na volta do login, e o app roda no computador do dono
+  // (http://127.0.0.1:<porta>). Esta página só repassa o código de autorização para o próprio computador de quem
+  // está logando. Nada é guardado ou enviado para outro lugar.
+  (function () {
+    var q = new URLSearchParams(location.search);
+    var state = q.get('state') || '';
+    var m = /^(\d{2,5})-[a-f0-9]{32}$/.exec(state);
+    var titulo = document.getElementById('titulo');
+    var texto = document.getElementById('texto');
+    if (!m || Number(m[1]) < 1024 || Number(m[1]) > 65535) {
+      titulo.textContent = 'Link inválido';
+      texto.textContent = 'Abra o app no seu computador e clique em Conectar de novo.';
+      return;
+    }
+    var destino = 'http://127.0.0.1:' + m[1] + '/api/meta/callback' + location.search;
+    var a = document.getElementById('seguir');
+    a.href = destino;
+    a.hidden = false;
+    history.replaceState(null, '', location.pathname); // tira o código da barra de endereço e do histórico
+    location.replace(destino);
+    setTimeout(function () {
+      texto.textContent = 'Se o app não abriu sozinho, clique abaixo (o app precisa estar aberto neste computador).';
+    }, 2500);
+  })();
+</script>
+</body>
+</html>
